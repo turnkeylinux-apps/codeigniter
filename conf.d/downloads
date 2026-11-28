@@ -1,8 +1,11 @@
 #!/bin/bash -ex
 
 REPO="codeigniter4/CodeIgniter4"
-VERSION="$(gh_releases $REPO | tail -1)"
-URL="https://github.com/$REPO/archive/${VERSION}.zip"
+# CodeIgniter 4.7.6.
+REVISION="37bf5856b8bbfa05cfd7feb9d9a5c6cf0ba20ff7"
+SHA256="d15a639b563297c218c0452682e503c39b06edb2c1738fa46362b78b7d0cf018"
+URL="https://github.com/$REPO/archive/${REVISION}.zip"
 
 [ "$FAB_HTTP_PROXY" ] && PROXY="--proxy $FAB_HTTP_PROXY"
 curl -L -f $PROXY $URL -o /usr/local/src/codeigniter.zip
+echo "$SHA256  /usr/local/src/codeigniter.zip" | sha256sum -c -

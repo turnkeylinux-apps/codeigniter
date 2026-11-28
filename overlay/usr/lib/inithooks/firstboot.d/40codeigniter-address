@@ -1,0 +1,14 @@
+#!/bin/bash -e
+# reconfigure: yes
+# reconfigure-title: CodeIgniter address
+# reconfigure-description: Set the public HTTPS address used by generated links.
+
+. /etc/default/inithooks
+[ -e "$INITHOOKS_CONF" ] && . "$INITHOOKS_CONF"
+
+if [[ ( -z "${APP_DOMAIN:-}" || "${APP_DOMAIN^^}" == DEFAULT ) && ! -t 0 && -z "${_TURNKEY_RECONFIGURE:-}" ]]; then
+    echo "CodeIgniter needs its public address; use Confconsole > Advanced Menu > Reconfigure."
+    exit 0
+fi
+
+"$INITHOOKS_PATH/bin/codeigniter-address.py" --domain="${APP_DOMAIN:-}"
