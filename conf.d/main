@@ -49,15 +49,26 @@ $MYSQL_ADMIN create $DB_NAME
 $MYSQL_BATCH --execute "grant all privileges on $DB_NAME.* to $DB_USER@localhost identified by '$DB_PASS'; flush privileges;"
 
 CONF=$CI/app/Config/Database.php
-sed -i "/public \$default = \[/,/    \];/ s|'username' => .*|'username' => '$DB_USER',|" $CONF
-sed -i "/public \$default = \[/,/    \];/ s|'password' => .*|'password' => '$DB_PASS',|" $CONF
-sed -i "/public \$default = \[/,/    \];/ s|'database' => .*|'database' => '$DB_NAME',|" $CONF
+sed -i -E "/^[[:space:]]*public[[:space:]]+array[[:space:]]+\\\$default[[:space:]]*=[[:space:]]*\[/,/^[[:space:]]*\];/ {
+    s|'username'[[:space:]]*=>.*|'username' => '$DB_USER',|
+    s|'password'[[:space:]]*=>.*|'password' => '$DB_PASS',|
+    s|'database'[[:space:]]*=>.*|'database' => '$DB_NAME',|
+}" "$CONF"
+# Do not ship a silently unconfigured database if upstream changes its format.
+grep -Fq "'username' => '$DB_USER'," "$CONF"
+grep -Fq "'password' => '$DB_PASS'," "$CONF"
+grep -Fq "'database' => '$DB_NAME'," "$CONF"
 
 service mysql stop
 
 # misc tweak and secure configuration files from prying eyes
 CONF=$CI/app/Config/Encryption.php
-sed -i "s|public \$key = .*|public \$key = '$(mcookie)';|" $CONF
+ENC_KEY=$(mcookie)
+sed -i -E "s|public[[:space:]]+string[[:space:]]+\\\$key[[:space:]]*=.*|public string \$key = '$ENC_KEY';|" "$CONF"
+grep -Fq "public string \$key = '$ENC_KEY';" "$CONF"
+install -d -m 0700 /var/lib/turnkey-codeigniter
+printf 'pending\n' > /var/lib/turnkey-codeigniter/firstboot-secrets
+chmod 0600 /var/lib/turnkey-codeigniter/firstboot-secrets
 
 CONF=$WEBROOT/public/index.php
 #sed -i "/^require realpath(FCPATH/ s|^.*$|require realpath(FCPATH . '../../../local/codeigniter/app/Config/Paths.php') ?: FCPATH . '../app/Config/Paths.php';|" /var/www/codeigniter/public/index.php

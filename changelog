@@ -3,6 +3,8 @@ turnkey-codeigniter-19.1 (1) turnkey; urgency=medium
   * Configure the public CodeIgniter address during interactive setup, so
     framework-generated links and redirects use the address visitors reach.
   * Update CodeIgniter to 4.7.6 and verify the source archive at build.
+  * Configure database credentials and encryption key using the 4.7.6 format.
+  * Keep generated secrets stable when first-boot setup is retried.
 
  -- Liraz Siri <liraz@liraz.org>  Sat, 28 Nov 2026 13:23:54 +0000
 
