@@ -6,7 +6,7 @@
 . /etc/default/inithooks
 [ -e "$INITHOOKS_CONF" ] && . "$INITHOOKS_CONF"
 
-if [[ ( -z "${APP_DOMAIN:-}" || "${APP_DOMAIN^^}" == DEFAULT ) && ! -t 0 && -z "${_TURNKEY_RECONFIGURE:-}" ]]; then
+if [[ ( -z "${APP_DOMAIN:-}" || "${APP_DOMAIN^^}" == DEFAULT ) && ( -n "${AUTO_RUN:-}" || ! -t 0 ) && -z "${_TURNKEY_RECONFIGURE:-}" ]]; then
     echo "CodeIgniter needs its public address; use Confconsole > Advanced Menu > Reconfigure."
     exit 0
 fi
